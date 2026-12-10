@@ -150,13 +150,7 @@ pip install -r requirements.txt
 Run the Streamlit application:
 
 ```bash
-python -m streamlit run "app (1).py"
-```
-
-If the application file is renamed to `app.py`, use:
-
-```bash
-python -m streamlit run app.py
+python -m streamlit run "app.py"
 ```
 
 Streamlit will open the application in your default browser.
