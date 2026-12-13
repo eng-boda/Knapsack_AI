@@ -64,7 +64,12 @@ with st.sidebar:
     with st.expander("Population & generations", expanded=True):
         pop_count = st.slider("Population size", 10, 500, 100, 10, key="pop")
         generations = st.slider("Generations", 10, 2000, 500, 10, key="gens")
-
+    with st.expander("GA methods (selection / crossover / mutation)", expanded=True):
+        selection = st.selectbox("Selection", ["truncation", "tournament"], key="selection")
+        tournament_k = st.slider("Tournament size", 2, 10, 3, key="tk",
+                                 disabled=selection != "tournament")
+        crossover = st.selectbox("Crossover", ["one_point", "two_point"], key="crossover")
+        mutation = st.selectbox("Mutation", ["default", "inversion"], key="mutation")    
     with st.expander("Genetic operators (advanced)"):
         custom_ops = st.checkbox("Customize operators", value=False, key="custom_ops",
                                  help="Off = the project's own run_* functions with their default operators.")
@@ -84,6 +89,8 @@ with st.sidebar:
     st.caption(f"Dataset: **{len(items)}** items · capacity **{int(capacity)}**")
 
 operators = (dict(retain=retain, random_select=random_select, mutate=mutate) if custom_ops else None)
+methods = dict(selection=selection, crossover=crossover, mutation=mutation,
+               tournament_k=tournament_k)
 capacity = int(capacity)
 seed = int(seed)
 
@@ -93,7 +100,7 @@ def execute(algo):
     """Run one algorithm with the current sidebar configuration and give visual feedback."""
     kwargs = dict(problem=problem, algo=algo, items=items, capacity=capacity,
                   pop_count=pop_count, generations=generations, seed=seed,
-                  ls_rate=ls_rate, ls_steps=ls_steps, operators=operators)
+                  ls_rate=ls_rate, ls_steps=ls_steps, operators=operators,methods=methods)
     msg = f"Running {algo} on {problem}…"
     if operators is None:
         with st.spinner(msg):
@@ -112,6 +119,8 @@ def record(res):
         "Time": dt.datetime.now().strftime("%H:%M:%S"), "Problem": res["problem"],
         "Algorithm": res["algo"], "Population": res["params"]["population"],
         "Generations": res["params"]["generations"], "Seed": res["params"]["seed"],
+        "Selection": res["params"]["selection"], "Crossover": res["params"]["crossover"],
+        "Mutation": res["params"]["mutation"],
         "Operators": res["params"]["operators"], "Value": res["value"], "Weight": res["weight"],
         "Capacity": res["capacity"], "Gap to optimum %": round(gap_pct(res["value"], opt), 2),
         "Time (s)": round(res["secs"], 2),
@@ -137,7 +146,8 @@ def show_result(res, key):
     opt = optimum_for(res)
     p = res["params"]
     st.caption(f"{res['problem']} · {res['algo']} · population {p['population']} · "
-               f"{p['generations']} generations · seed {p['seed']} · operators: {p['operators']}"
+               f"{p['generations']} generations · seed {p['seed']} · operators: {p['operators']}."
+               f"{p['selection']} / {p['crossover']} / {p['mutation']}"
                + (f" · LS rate {p['ls_rate']}, LS steps {p['ls_steps']}" if res["algo"] == E.MA else ""))
     metric_cards(res)
 

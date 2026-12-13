@@ -11,11 +11,11 @@ def memetic_evolve(pop, items, capacity,
                    ls_steps=50,
                    retain=0.2,
                    random_select=0.05,
-                   mutate=0.01):
+                   mutate=0.01,selection="truncation", crossover="one_point", mutation="default", tournament_k=3):
     """One MA generation = GA evolve() + Local Search on a fraction of the population."""
 
     # 1) Standard GA step (selection, elitism, mutation, repair, crossover)
-    new_pop = evolve(pop, items, capacity, retain, random_select, mutate)
+    new_pop = evolve(pop, items, capacity, retain, random_select, mutate,selection=selection, crossover=crossover, mutation=mutation, tournament_k=tournament_k)
 
     # 2) Choose who gets Local Search: the elite (index 0) + a random sample (~ls_rate of the population)
     n_ls = max(1, int(len(new_pop) * ls_rate))
@@ -34,7 +34,7 @@ def memetic_evolve(pop, items, capacity,
 
 
 def run_ma(items=ITEMS, capacity=CAPACITY, p_count=100, generations=500, seed=42,
-           ls_rate=0.2, ls_steps=50):
+           ls_rate=0.2, ls_steps=50,selection="truncation", crossover="one_point", mutation="default", tournament_k=3):
     """Plain MA run. Returns (best_solution, best_fitness_history, avg_fitness_history, seconds)."""
     random.seed(seed)
     n = len(items)
@@ -44,7 +44,7 @@ def run_ma(items=ITEMS, capacity=CAPACITY, p_count=100, generations=500, seed=42
     best_hist = [fitness(best, items, capacity)]
     t0 = time.time()
     for _ in range(generations):
-        p = memetic_evolve(p, items, capacity, ls_rate=ls_rate, ls_steps=ls_steps)
+        p = memetic_evolve(p, items, capacity, ls_rate=ls_rate, ls_steps=ls_steps,selection=selection, crossover=crossover, mutation=mutation, tournament_k=tournament_k)
         avg_hist.append(grade(p, items, capacity))
         cur = max(p, key=lambda x: fitness(x, items, capacity))
         if fitness(cur, items, capacity) > fitness(best, items, capacity):

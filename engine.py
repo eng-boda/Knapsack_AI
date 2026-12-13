@@ -100,11 +100,11 @@ def convergence_frame(res):
 
 # ------------------------------------------------------------------ advanced path
 def _harness(problem, algo, items, capacity, pop_count, generations, seed,
-             ls_rate, ls_steps, operators, progress_cb):
+             ls_rate, ls_steps, operators, progress_cb, methods):
     """Same loop structure as run_ga / run_loop, but forwards custom operator kwargs
     to the project's own evolve()/memetic_evolve()."""
     n = len(items)
-    kw = dict(operators)
+    kw = {**operators, **methods}
     if problem == BOUNDED:
         init = lambda: gb.repair(gb.individual(n), items, capacity)
         fit = lambda s: gb.fitness(s, items, capacity)
@@ -138,7 +138,7 @@ def _harness(problem, algo, items, capacity, pop_count, generations, seed,
 
 # ------------------------------------------------------------------ public API
 def run_algorithm(problem, algo, items, capacity, pop_count=100, generations=500, seed=42,
-                  ls_rate=0.2, ls_steps=50, operators=None, progress_cb=None):
+                  ls_rate=0.2, ls_steps=50, operators=None, progress_cb=None, methods=None):
     """
     Run one algorithm and return a standardised result dict.
     operators=None  -> the project's own run_* function is called directly.
@@ -146,29 +146,30 @@ def run_algorithm(problem, algo, items, capacity, pop_count=100, generations=500
     """
     items = [tuple(int(x) for x in it) for it in items]
     capacity = int(capacity)
+    methods = dict(methods or {})          # selection / crossover / mutation
 
     if operators is None:
         if problem == BOUNDED:
             if algo == GA:
                 out = gb.run_ga(items=items, capacity=capacity, p_count=pop_count,
-                                generations=generations, seed=seed)
+                                generations=generations, seed=seed, **methods)
             else:
                 out = run_ma(items=items, capacity=capacity, p_count=pop_count,
                              generations=generations, seed=seed,
-                             ls_rate=ls_rate, ls_steps=ls_steps)
+                             ls_rate=ls_rate, ls_steps=ls_steps, **methods)
         else:
             if algo == GA:
                 out = gu.run_ga_ub(items=items, capacity=capacity, p_count=pop_count,
-                                   generations=generations, seed=seed)
+                                   generations=generations, seed=seed, **methods)
             else:
                 out = run_ma_ub(items=items, capacity=capacity, p_count=pop_count,
                                 generations=generations, seed=seed,
-                                ls_rate=ls_rate, ls_steps=ls_steps)
+                                ls_rate=ls_rate, ls_steps=ls_steps, **methods)
         if progress_cb:
             progress_cb(1.0)
     else:
         out = _harness(problem, algo, items, capacity, pop_count, generations, seed,
-                       ls_rate, ls_steps, operators, progress_cb)
+                       ls_rate, ls_steps, operators, progress_cb, methods)
 
     best, best_hist, avg_hist, secs = out
     weight, value = weight_value(problem, best, items)
@@ -183,5 +184,7 @@ def run_algorithm(problem, algo, items, capacity, pop_count=100, generations=500
                    "ls_rate": ls_rate if algo == MA else None,
                    "ls_steps": ls_steps if algo == MA else None,
                    "operators": "custom" if operators else "project defaults",
+                   "selection": "truncation", "crossover": "one_point", "mutation": "default",
+                   **methods,
                    **({k: v for k, v in operators.items()} if operators else {})},
     }

@@ -3,7 +3,7 @@ import time
 
 # Dataset shared by every file in the project (GA / Local Search / MA)
 from GA_BOUNDED import ITEMS, CAPACITY
-
+from operators import tournament_selection, two_point_crossover, inversion_mutation
 N = len(ITEMS)
 
 
@@ -29,24 +29,36 @@ def repair_ub(sol, items, capacity):
 def grade_ub(pop, items, capacity):
     return sum(fitness_ub(x, items, capacity) for x in pop) / len(pop)
 
-def evolve_ub(pop, items, capacity, retain=0.2, random_select=0.05, mutate=0.05):
+def evolve_ub(pop, items, capacity, retain=0.2, random_select=0.05, mutate=0.05,selection="truncation", crossover="one_point", mutation="default", tournament_k=3):
     graded = sorted(pop, key=lambda x: fitness_ub(x, items, capacity), reverse=True)
     elite = graded[0].copy()                                    # elitism
     retain_length = max(2, int(len(graded) * retain))
-    parents = [x.copy() for x in graded[:retain_length]]
-    for member in graded[retain_length:]:
-        if random_select > random.random():
-            parents.append(member.copy())
+    if selection == "tournament":                               # Tournament Selection, elite in slot 0
+        parents = [elite.copy()] + [
+            tournament_selection(graded, lambda x: fitness_ub(x, items, capacity), tournament_k)
+            for _ in range(retain_length - 1)]
+    else:                                                       # original: best + random
+        parents = [x.copy() for x in graded[:retain_length]]
+        for member in graded[retain_length:]:
+           if random_select > random.random():
+              parents.append(member.copy())
     for member in parents[1:]:                                  # mutation: change a copy count by +-1
         if mutate > random.random():
-            pos = random.randint(0, len(member) - 1)
-            member[pos] = max(0, member[pos] + random.choice([-1, 1]))
+            if mutation == "inversion":
+                inversion_mutation(member)
+            else:
+                pos = random.randint(0, len(member) - 1)
+                member[pos] = max(0, member[pos] + random.choice([-1, 1]))
     parents = [repair_ub(m, items, capacity) for m in parents]
     children = []
     while len(children) < len(pop) - len(parents):              # one-point crossover + repair
         m, f = random.sample(range(len(parents)), 2)
-        half = len(parents[m]) // 2
-        children.append(repair_ub(parents[m][:half] + parents[f][half:], items, capacity))
+        if crossover == "two_point":
+            child = two_point_crossover(parents[m], parents[f])
+        else:
+            half = len(parents[m]) // 2
+            child = parents[m][:half] + parents[f][half:]
+        children.append(repair_ub(child, items, capacity))
     return [elite] + parents[1:] + children
 
 
@@ -69,9 +81,9 @@ def run_loop(evolve_fn, items, capacity, p_count, generations, seed, **kw):
 
 
 
-def run_ga_ub(items=ITEMS, capacity=CAPACITY, p_count=100, generations=500, seed=42):
-    return run_loop(evolve_ub, items, capacity, p_count, generations, seed)
-
+def run_ga_ub(items=ITEMS, capacity=CAPACITY, p_count=100, generations=500, seed=42,selection="truncation", crossover="one_point", mutation="default", tournament_k=3):
+    return run_loop(evolve_ub, items, capacity, p_count, generations, seed,
+                    selection=selection, crossover=crossover, mutation=mutation, tournament_k=tournament_k)
 
 if __name__ == "__main__":
     import matplotlib.pyplot as plt

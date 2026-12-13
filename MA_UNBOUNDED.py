@@ -9,8 +9,8 @@ from unbounded_local_search import local_search_ub
 
 
 def memetic_evolve_ub(pop, items, capacity, ls_rate=0.2, ls_steps=50,
-                      retain=0.2, random_select=0.05, mutate=0.05):
-    new_pop = evolve_ub(pop, items, capacity, retain, random_select, mutate)   # GA step
+                      retain=0.2, random_select=0.05, mutate=0.05,selection="truncation", crossover="one_point", mutation="default", tournament_k=3):
+    new_pop = evolve_ub(pop, items, capacity, retain, random_select, mutate,selection=selection, crossover=crossover, mutation=mutation, tournament_k=tournament_k)   # GA step
     n_ls = max(1, int(len(new_pop) * ls_rate))
     chosen = {0} | set(random.sample(range(1, len(new_pop)), n_ls - 1))        # elite + random sample
     for idx in chosen:
@@ -21,9 +21,9 @@ def memetic_evolve_ub(pop, items, capacity, ls_rate=0.2, ls_steps=50,
 
 
 def run_ma_ub(items=ITEMS, capacity=CAPACITY, p_count=100, generations=500, seed=42,
-              ls_rate=0.2, ls_steps=50):
+              ls_rate=0.2, ls_steps=50,selection="truncation", crossover="one_point", mutation="default", tournament_k=3):
     return run_loop(memetic_evolve_ub, items, capacity, p_count, generations, seed,
-                ls_rate=ls_rate, ls_steps=ls_steps)
+                ls_rate=ls_rate, ls_steps=ls_steps,selection=selection, crossover=crossover, mutation=mutation, tournament_k=tournament_k)
 
 
 if __name__ == "__main__":

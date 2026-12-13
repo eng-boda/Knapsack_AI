@@ -2,6 +2,7 @@
 import random
 import time
 from functools import lru_cache
+from operators import tournament_selection, two_point_crossover, inversion_mutation
 
 # Dataset shared by every file in the project (GA / Local Search / MA)
 ITEMS = [
@@ -109,7 +110,7 @@ def repair(individual, items, capacity):
 def evolve(pop, items, capacity,
            retain=0.2,
            random_select=0.05,
-           mutate=0.01):
+           mutate=0.01,selection="truncation", crossover="one_point", mutation="default", tournament_k=3):
 
     # Selection
     graded = [
@@ -125,16 +126,27 @@ def evolve(pop, items, capacity,
 
     # Retain best individuals
     retain_length = max(2, int(len(graded) * retain))
-    parents = [x.copy() for x in graded[:retain_length]]
+    if selection == "tournament":
+        # Tournament Selection (the elite stays in slot 0)
+        parents = [elite.copy()] + [
+            tournament_selection(graded, lambda x: fitness(x, items, capacity), tournament_k)
+            for _ in range(retain_length - 1)
+        ]
+    else:
+        # Retain best individuals
+        parents = [x.copy() for x in graded[:retain_length]]
 
-    # Random selection
-    for member in graded[retain_length:]:
-        if random_select > random.random():
-            parents.append(member.copy())
+        # Random selection
+        for member in graded[retain_length:]:
+            if random_select > random.random():
+                parents.append(member.copy())
 
     # Mutation
     for member in parents[1:]:
         if mutate > random.random():
+            if mutation == "inversion":
+                inversion_mutation(member)
+                continue
 
             pos_to_mutate = random.randint(
                 0, len(member) - 1
@@ -164,9 +176,11 @@ def evolve(pop, items, capacity,
             male = parents[male]
             female = parents[female]
 
-            half = len(male) // 2
-
-            child = male[:half] + female[half:]
+            if crossover == "two_point":
+                child = two_point_crossover(male, female)
+            else:
+                half = len(male) // 2
+                child = male[:half] + female[half:]
 
             # Repair child
             child = repair(child, items, capacity)
@@ -179,7 +193,7 @@ def evolve(pop, items, capacity,
     return new_population
 
 
-def run_ga(items=ITEMS, capacity=CAPACITY, p_count=100, generations=500, seed=42):
+def run_ga(items=ITEMS, capacity=CAPACITY, p_count=100, generations=500, seed=42,selection="truncation", crossover="one_point", mutation="default", tournament_k=3):
     """Plain GA run. Returns (best_solution, best_fitness_history, avg_fitness_history, seconds)."""
     random.seed(seed)
     n = len(items)
@@ -189,7 +203,7 @@ def run_ga(items=ITEMS, capacity=CAPACITY, p_count=100, generations=500, seed=42
     best_hist = [fitness(best, items, capacity)]
     t0 = time.time()
     for _ in range(generations):
-        p = evolve(p, items, capacity)
+        p = evolve(p, items, capacity,selection=selection, crossover=crossover, mutation=mutation, tournament_k=tournament_k)
         avg_hist.append(grade(p, items, capacity))
         cur = max(p, key=lambda x: fitness(x, items, capacity))
         if fitness(cur, items, capacity) > fitness(best, items, capacity):
