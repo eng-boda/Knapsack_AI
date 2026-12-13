@@ -1,9 +1,3 @@
-"""
-Knapsack Optimizer - Streamlit dashboard for the existing GA / MA / Local-Search project.
-
-Run:  streamlit run app.py
-Every number and chart comes from executing the project's own algorithms (see engine.py).
-"""
 import datetime as dt
 
 import pandas as pd

@@ -44,7 +44,7 @@ def population(count, length):
     ]
 
 
-@lru_cache(maxsize=100000)  # was maxsize=None (unbounded memory growth)
+@lru_cache(maxsize=100000)
 def _fitness(individual, items, capacity):
 
     total_weight = 0

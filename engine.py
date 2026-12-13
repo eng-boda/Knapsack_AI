@@ -1,17 +1,3 @@
-"""
-engine.py - thin adapter between the Streamlit GUI and the existing project code.
-
-NO algorithm is re-implemented here. Everything is delegated to the original files:
-    GA_BOUNDED.py / GA_UNBOUNDED.py          -> run_ga, run_ga_ub, evolve, evolve_ub, ...
-    MA_BOUNDED.py / MA_UNBOUNDED.py          -> run_ma, run_ma_ub, memetic_evolve, memetic_evolve_ub
-    bounded_local_search.py / unbounded_...  -> local search (called internally by the MA)
-
-Two execution paths:
-  1. DEFAULT  : calls the project's own run_ga / run_ma / run_ga_ub / run_ma_ub directly.
-  2. ADVANCED : the user customises retain / random_select / mutate. The run_* functions do not
-                expose those, so a small harness loop (same structure as run_ga / run_loop)
-                calls the project's own evolve / memetic_evolve with those keyword arguments.
-"""
 import inspect
 import random
 import time
@@ -39,7 +25,6 @@ def _defaults(fn):
     return {k: p[k].default for k in ("retain", "random_select", "mutate")}
 
 
-# Operator defaults are read from the real function signatures (not hardcoded).
 DEFAULT_OPERATORS = {
     BOUNDED: _defaults(gb.evolve),
     UNBOUNDED: _defaults(gu.evolve_ub),

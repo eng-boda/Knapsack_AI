@@ -1,8 +1,3 @@
-"""
-compare_methods.py - يقارن كل تركيبات الطرق القديمة والجديدة (8 تركيبات)
-    python compare_methods.py                     # تشغيل كامل
-    python compare_methods.py --gens 100 --seeds 2   # تجربة سريعة
-"""
 import argparse
 from itertools import product
 

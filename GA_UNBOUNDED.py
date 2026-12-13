@@ -1,7 +1,6 @@
 import random
 import time
 
-# Dataset shared by every file in the project (GA / Local Search / MA)
 from GA_BOUNDED import ITEMS, CAPACITY
 from operators import tournament_selection, two_point_crossover, inversion_mutation
 N = len(ITEMS)
@@ -20,7 +19,6 @@ def repair_ub(sol, items, capacity):
     sol = sol.copy()
     w = total_weight_ub(sol, items)
     while w > capacity:
-        # remove one copy of the worst value/weight item
         i = min((k for k, c in enumerate(sol) if c > 0), key=lambda k: items[k][1] / items[k][0])
         sol[i] -= 1
         w -= items[i][0]

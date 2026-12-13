@@ -1,7 +1,6 @@
 import random
 import time
 
-# Files from the previous steps (GA + Local Search for Unbounded Knapsack)
 from GA_BOUNDED import ITEMS, CAPACITY
 from GA_UNBOUNDED import (individual_ub, repair_ub, fitness_ub, grade_ub, evolve_ub,
                           total_weight_ub, total_value_ub, run_loop, run_ga_ub)

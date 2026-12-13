@@ -1,7 +1,6 @@
 import random
 import time
 
-# Files from the previous steps (GA + Local Search for 0-1 Knapsack)
 from GA_BOUNDED import ITEMS, CAPACITY, individual, repair, fitness, grade, evolve, run_ga
 from bounded_local_search import local_search, total_weight, total_value, is_feasible
 

@@ -8,8 +8,6 @@ def is_feasible_ub(solution, items, capacity):
 
 
 def local_search_ub(sol, items, capacity, max_steps=100):
-    """Best-improvement Hill Climbing. Moves: Add (max copies of item j that fit)
-    and Swap (remove one copy of i, then add max copies of j). Never worsens the solution."""
     cur = repair_ub(sol, items, capacity)
     w = total_weight_ub(cur, items)
     for _ in range(max_steps):
